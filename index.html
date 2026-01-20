@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joe, Personal assistant of RIT</title>
+  <link rel="shortcut icon" href="logo.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { display: flex; min-height: 100vh; margin: 0; }
+    .main-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .chatbot-container { display: none; position: fixed; right: 20px; top: 20px; width: 350px; height: 500px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); overflow: hidden; }
+    .chat-header { background: rgba(255,255,255,0.1); padding: 15px; text-align: center; color: white; font-weight: bold; backdrop-filter: blur(10px); }
+    .chat-messages { height: 350px; overflow-y: auto; padding: 15px; background: rgba(255,255,255,0.05); }
+    .chat-input-container { display: flex; padding: 15px; background: rgba(255,255,255,0.1); }
+    #chat-input { flex: 1; padding: 12px; border: none; border-radius: 25px; background: rgba(255,255,255,0.9); outline: none; }
+    #send-btn { padding: 12px 20px; margin-left: 10px; background: #ff6b6b; color: white; border: none; border-radius: 25px; cursor: pointer; transition: all 0.3s; }
+    #send-btn:hover { background: #ff5252; transform: scale(1.05); }
+    #toggle-chat { position: fixed; right: 30px; bottom: 30px; width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 50%; cursor: pointer; box-shadow: 0 8px 25px rgba(0,0,0,0.2); transition: all 0.3s; font-size: 24px; }
+    #toggle-chat:hover { transform: scale(1.1); }
+    .message { margin: 8px 0; padding: 12px 16px; border-radius: 18px; max-width: 80%; word-wrap: break-word; }
+    .user-message { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); color: white; margin-left: auto; border-bottom-right-radius: 5px; }
+    .bot-message { background: rgba(255,255,255,0.9); color: #333; margin-right: auto; border-bottom-left-radius: 5px; }
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
+    .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
+    .cgpa-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 1000; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .cgpa-container { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 25px; padding: 0; width: 600px; max-height: 85vh; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.3); animation: slideUp 0.4s ease; }
+    @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .cgpa-header { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .cgpa-header h3 { margin: 0; color: white; font-size: 24px; font-weight: 600; }
+    #close-cgpa { background: rgba(255,255,255,0.2); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 18px; transition: all 0.3s; }
+    #close-cgpa:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
+    .cgpa-content { padding: 25px; background: rgba(255,255,255,0.95); margin: 0; max-height: 60vh; overflow-y: auto; }
+    .semester-selection { margin-bottom: 25px; }
+    .semester-selection label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 16px; }
+    #semester-select { width: 100%; padding: 15px; border: 2px solid #e1e5e9; border-radius: 12px; font-size: 16px; background: white; transition: all 0.3s; outline: none; }
+    #semester-select:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 25px; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    th { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px; font-weight: 600; text-align: left; }
+    td { padding: 15px; border-bottom: 1px solid #f0f0f0; background: white; }
+    tr:last-child td { border-bottom: none; }
+    input[type="number"] { width: 100%; padding: 12px; border: 2px solid #e1e5e9; border-radius: 8px; font-size: 14px; transition: all 0.3s; outline: none; }
+    input[type="number"]:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+    #calculate-gpa { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px 25px; border: none; border-radius: 12px; cursor: pointer; width: 100%; font-size: 16px; font-weight: 600; transition: all 0.3s; box-shadow: 0 4px 15px rgba(102,126,234,0.3); }
+    #calculate-gpa:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102,126,234,0.4); }
+    .result { margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 15px; text-align: center; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(79,172,254,0.3); }
+    .result h4 { margin: 0 0 10px 0; font-size: 20px; }
+    .result p { margin: 5px 0; font-size: 16px; }
+    .cgpa-content::-webkit-scrollbar { width: 8px; }
+    .cgpa-content::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 4px; }
+    .cgpa-content::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 4px; }
+  </style>
+</head>
+<body>
+    <div class="main-content">
+        <img src="logo.jpg" alt="logo" id="logo">
+        <h1>I'm <span id="name"> Joe, Personal</span>  <span id="va"> Assistant of RIT</span></h1>
+        <img src="voice.gif" alt="voice" id="voice">
+        <button id="btn"><img src="mic.svg" alt="mic"><span id="content"> Click here to  talk with me</span> </button>
+    </div>
+    
+    <!-- Chatbot Interface -->
+    <div id="chatbot" class="chatbot-container">
+        <div class="chat-header">💬 Chat with Joe</div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" placeholder="Type your message..." />
+            <button id="send-btn">➤</button>
+        </div>
+    </div>
+    
+    <button id="toggle-chat">💬</button>
+    
+    <!-- CGPA Calculator Modal -->
+    <div id="cgpa-modal" class="cgpa-modal" style="display: none;">
+        <div class="cgpa-container">
+            <div class="cgpa-header">
+                <h3>📊 CGPA Calculator</h3>
+                <button id="close-cgpa">✕</button>
+            </div>
+            <div class="cgpa-content">
+                <div class="semester-selection">
+                    <label>Select Semester:</label>
+                    <select id="semester-select">
+                        <option value="">Choose Semester</option>
+                        <option value="1">1st Semester</option>
+                        <option value="2">2nd Semester</option>
+                        <option value="3">3rd Semester</option>
+                        <option value="4">4th Semester</option>
+                        <option value="5">5th Semester</option>
+                        <option value="6">6th Semester</option>
+                        <option value="7">7th Semester</option>
+                        <option value="8">8th Semester</option>
+                    </select>
+                </div>
+                <div id="subjects-table" style="display: none;">
+                    <table>
+                        <thead>
+                            <tr><th>Subject</th><th>Marks (0-100)</th></tr>
+                        </thead>
+                        <tbody id="subjects-body"></tbody>
+                    </table>
+                    <button id="calculate-gpa">Calculate GPA</button>
+                </div>
+                <div id="result" class="result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
